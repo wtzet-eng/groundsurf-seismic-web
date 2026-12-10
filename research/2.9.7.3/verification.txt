@@ -1,0 +1,13 @@
+GroundSurf Seismic 2.9.7.3 research preview · publication verification
+10 December 2026
+Original cloud archive SHA256 and all internal file checksums passed.
+All five nested scientific archives passed integrity and member checks.
+Actual downloaded embedded example tested in Chromium and Firefox on Ubuntu:
+rendering, held-out source selection, alternative model selection, coverage,
+theme, calculation disabled in offline mode, no external requests.
+Bandit static scan: one low-severity B101 assertion in refinement/build.py;
+no medium/high findings. Not an independent security audit.
+Previous scientific and service tests are supplied in the archive.
+Pinned Python 3.13 environment and full live calculation workflow not
+requalified on Ubuntu for this publication. Synthetic benchmarks only.
+This preview is separate from the verified 2.9.2 Ubuntu processing package.
