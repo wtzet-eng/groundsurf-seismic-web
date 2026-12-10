@@ -1,0 +1,15 @@
+Source and use statements transcribed directly from the USGS NPRA release metadata XML. Full collection metadata retained in field/NPRA_data_release.xml on the workstation.
+
+accconst
+None
+
+useconst
+Users should be aware that many of the images in this dataset are currently low-resolution, though future updates will provide higher-quality images. Additionally, linkages to the USGS Core Research Center are not yet included but will be added in subsequent updates. PDF documents associated with the dataset are not fully compliant with Section 508 accessibility standards; future versions will address these compliance issues to ensure accessibility for all users. While the dataset offers valuable geological and geophysical data, users should consider these limitations when interpreting the data and using it for research or decision-making.
+
+Although these data have been used by the USGS, no warranty, expressed or implied, is made by the USGS as to the accuracy of the data and related materials and (or) the functioning of the software. The act of distribution shall not constitute any such warranty, and no responsibility is assumed by the USGS in the use of these data, software, or related materials.
+
+datacred
+United States Geological Survey
+
+distliab
+Unless otherwise stated, all data, metadata, and related materials are considered to satisfy the quality standards relative to the purpose for which the data were collected. Although these data and associated metadata have been reviewed for accuracy and completeness and approved for release by the U.S. Geological Survey (USGS), no warranty expressed or implied is made regarding the display or utility of the data for other purposes, nor on all computer systems, nor shall the act of distribution constitute any such warranty.
