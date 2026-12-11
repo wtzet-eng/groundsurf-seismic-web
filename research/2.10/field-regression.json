@@ -1,0 +1,67 @@
+{
+  "status": "numerical field regression only; reconstructed geometry not approved",
+  "imports": [
+    {
+      "file": "L23535.SGY",
+      "sha256": "a07d59ee732100b36a985f83ed3222572d5b2e45aee966ee639ac0373cc08487",
+      "traces": 3030,
+      "samples": 9090000
+    },
+    {
+      "file": "L23536.SGY",
+      "sha256": "add20b4b3ffc8626820997fc60abaceed50d019ed4527176bf908d68b4fa6580",
+      "traces": 3030,
+      "samples": 9090000
+    },
+    {
+      "file": "L23537.SGY",
+      "sha256": "037e806dab7bf4a3dcac4881b950986ba62064334727fb349d62d52ef7f6762d",
+      "traces": 808,
+      "samples": 2424000
+    }
+  ],
+  "original_samples_exact": 20604000,
+  "processing_traces": 156,
+  "processing_samples": 468000,
+  "cmp_bins": [
+    368,
+    369,
+    370,
+    371,
+    372,
+    373,
+    374,
+    375,
+    376,
+    377,
+    378,
+    379,
+    380
+  ],
+  "variants": {
+    "raw": {
+      "stack_array_sha256": "6e7a4799384033c3247f552270473e16b3f1dfd6b2ba2c0dd554df2480e78710",
+      "fold_array_sha256": "405da38b8ca464a09088118003907894071c7e2765bb756adca5c95933f1f201",
+      "valid_fraction": 0.977,
+      "max_fold": 12,
+      "identical_to_previous_field_experiment": true
+    },
+    "bandpass-agc": {
+      "stack_array_sha256": "faf2d8061c7e82716ee997b904e04da2dd6a07f0e6124d08468c9e55daff3262",
+      "fold_array_sha256": "405da38b8ca464a09088118003907894071c7e2765bb756adca5c95933f1f201",
+      "valid_fraction": 0.977,
+      "max_fold": 12,
+      "identical_to_previous_field_experiment": true
+    }
+  },
+  "previous_reference_correlation": {
+    "raw": -0.013359947310280318,
+    "bandpass-agc": -0.027657276525723504
+  },
+  "limitations": [
+    "Nominal reconstructed acquisition geometry, unverified datum and elevations",
+    "No independent field velocity/depth calibration or field depth migration",
+    "Prior full-line historical reference correlation very low; not interpretation qualification",
+    "Original and derived field observations excluded from public release"
+  ]
+}
