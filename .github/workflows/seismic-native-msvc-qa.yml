@@ -1,7 +1,7 @@
-name: Seismic native Windows application QA
+name: Seismic native Windows offline installer qualification
 on:
   push:
-    branches: [feat/seismic-windows-application-qa]
+    branches: [feat/seismic-windows-offline-installer]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,9 +28,10 @@ jobs:
             src/su/lib
             src/win32_compat
             src/su/main
+            src/LEGAL_STATEMENT
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          python-version: '3.12'
+          python-version: '3.12.10'
           architecture: x64
       - name: Compile explicit source inventory with native Visual Studio tools
         shell: pwsh
@@ -46,7 +47,7 @@ jobs:
       - name: Verify native processing against fixed Linux reference
         shell: pwsh
         run: |
-          python -m pip --isolated install --only-binary=:all: numpy==1.26.4
+          python -m pip --isolated install --only-binary=:all: --require-hashes -r packaging/windows/requirements.txt
           if ($LASTEXITCODE -ne 0) { throw 'QA dependency failed' }
           python packaging/qa/native-su-qualification.py --bin qualification/msvc/bin
           if ($LASTEXITCODE -ne 0) { throw 'Scientific comparison failed' }
@@ -56,6 +57,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Application staging failed' }
           python packaging/qa/test-windows-application.py
           if ($LASTEXITCODE -ne 0) { throw 'Application service qualification failed' }
+      - name: Stage and verify bundled runtime
+        shell: pwsh
+        run: |
+          python packaging/windows/stage.py
+          if ($LASTEXITCODE -ne 0) { throw 'Staging failed' }
+          $env:GS_SEISMIC_APP = Join-Path $PWD 'payload/app'
+          & .\payload\python\python.exe -I -X utf8 packaging/qa/test-windows-application.py
+          if ($LASTEXITCODE -ne 0) { throw 'Bundled service failed' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: seismic-offline-payload
+          path: payload/
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -64,5 +78,60 @@ jobs:
             qualification/native-su-verification.json
             qualification/windows-app-verification.json
             qualification/windows-app/WINDOWS-EVALUATION.json
+          if-no-files-found: warn
+          retention-days: 7
+  package:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: seismic-offline-payload
+          path: payload
+      - run: sudo apt-get install -y --no-install-recommends nsis=3.09-4ubuntu1 nsis-common=3.09-4ubuntu1
+      - run: bash packaging/windows/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: seismic-windows-installer-candidate
+          path: dist/
+          retention-days: 7
+  install:
+    needs: package
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: seismic-windows-installer-candidate
+          path: dist
+      - name: Install exact candidate and verify native scientific processing
+        shell: pwsh
+        run: |
+          $installer = Get-Item dist/*.exe
+          $expected = ((Get-Content dist/SHA256SUMS.txt) -split '\s+')[0]
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Checksum mismatch' }
+          $p = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Installation failed' }
+          $dir = Join-Path $env:LOCALAPPDATA 'GroundSurf\Seismic Desktop'
+          $env:GS_SEISMIC_APP = Join-Path $dir 'app'
+          & (Join-Path $dir 'python\python.exe') -I -X utf8 packaging/qa/test-windows-application.py
+          if ($LASTEXITCODE -ne 0) { throw 'Installed local scientific service failed' }
+          & (Join-Path $dir 'python\python.exe') -I -X utf8 packaging/qa/native-su-qualification.py --bin (Join-Path $dir 'app\seismic-unix\bin')
+          if ($LASTEXITCODE -ne 0) { throw 'Installed engine scientific regression failed' }
+          Set-Content (Join-Path $dir 'qa-user-file.txt') 'preserve'
+          $p = Start-Process -FilePath (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path (Join-Path $dir 'python\python.exe'))) { throw 'Uninstall failed' }
+          if ((Get-Content (Join-Path $dir 'qa-user-file.txt')).Trim() -ne 'preserve') { throw 'User data not preserved' }
+          Write-Host 'PASS actual installer, local scientific service, native regression and removal'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: seismic-windows-installed-verification
+          path: |
+            qualification/windows-app-verification.json
+            qualification/native-su-verification.json
           if-no-files-found: warn
           retention-days: 7
