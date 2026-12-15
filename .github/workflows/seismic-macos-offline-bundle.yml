@@ -2,7 +2,7 @@ name: Seismic native macOS offline bundle qualification
 on:
   push:
     branches: [feat/seismic-macos-offline-bundle]
-    paths: ['.github/workflows/seismic-macos-offline-bundle.yml']
+    paths: ['.github/workflows/seismic-macos-offline-bundle.yml', 'packaging/macos/**']
   workflow_dispatch:
 permissions:
   contents: read
