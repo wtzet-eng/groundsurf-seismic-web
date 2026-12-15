@@ -1,14 +1,14 @@
 """Exercise the adapted application service, session boundaries and actual SU conditioning."""
 import base64,hashlib,io,json,os,pathlib,re,subprocess,sys,tempfile,urllib.request,urllib.error,zipfile,struct
 import numpy as np
-P=pathlib.Path;root=P(__file__).resolve().parents[2];out=root/'qualification';app=out/'windows-app';assert sys.platform=='win32'
+P=pathlib.Path;root=P(__file__).resolve().parents[2];out=root/'qualification';app=P(os.environ.get('GS_SEISMIC_APP',str(out/'windows-app'))).resolve();assert sys.platform=='win32'
 manifest=json.loads((app/'seismic-unix/windows-binary-manifest.json').read_text())
 for name,h in manifest.items():assert hashlib.sha256((app/'seismic-unix/bin'/name).read_bytes()).hexdigest()==h
 with tempfile.TemporaryDirectory(prefix='gs-seismic-windows-') as tmp:
  work=P(tmp);env=dict(os.environ,CWPROOT=str(app/'seismic-unix'),GS_ADVANCED_PYTHON='',PYTHONDONTWRITEBYTECODE='1');env.pop('PYTHONPATH',None)
  log=work/'service.log'
  with log.open('wb') as err:
-  p=subprocess.Popen([sys.executable,'-I',str(app/'workspace299/serve.py'),'--app',str(app/'GroundSurf-Seismic-2.10.html'),'--store',str(work/'runs')],cwd=app,env=env,stdout=subprocess.PIPE,stderr=err,text=True)
+  p=subprocess.Popen([sys.executable,'-I','-X','utf8',str(app/'workspace299/serve.py'),'--app',str(app/'GroundSurf-Seismic-2.10.html'),'--store',str(work/'runs')],cwd=app,env=env,stdout=subprocess.PIPE,stderr=err,text=True)
   try:
    url=p.stdout.readline().strip();assert url.startswith('http://127.0.0.1:'),(url,log.read_text(errors='replace'))
    with urllib.request.urlopen(url,timeout=10) as r:html=r.read().decode();assert r.status==200

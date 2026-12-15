@@ -54,7 +54,10 @@ for p in src.rglob('*.py'):
   for node in tree.body:
    if isinstance(node,ast.Expr) and isinstance(node.value,ast.Constant) and isinstance(node.value.value,str) or isinstance(node,ast.ImportFrom) and node.module=='__future__':i=node.end_lineno
    else:break
-  lines=s.splitlines(keepends=True);lines.insert(i,'from engine.native import native_binary, native_environment\n');p.write_text(''.join(lines),encoding='utf-8');changed.append(p.relative_to(src).as_posix())
+  lines=s.splitlines(keepends=True)
+  if p.relative_to(src).as_posix()=='workspace299/serve.py':
+   i=next(j+1 for j,line in enumerate(lines) if line.startswith('sys.path.insert('))
+  lines.insert(i,'from engine.native import native_binary, native_environment\n');p.write_text(''.join(lines),encoding='utf-8');changed.append(p.relative_to(src).as_posix())
 # Keep advanced environment explicitly unavailable until independently qualified on Windows.
 for p in src.rglob('*.py'):
  if 'tests' not in p.parts:compile(p.read_text(encoding="utf-8"),str(p),'exec')
