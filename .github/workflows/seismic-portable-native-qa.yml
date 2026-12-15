@@ -1,0 +1,35 @@
+name: Seismic portable Linux numerical QA
+on:
+  push:
+    branches: [feat/seismic-portable-native-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:24.04','debian:13']
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install distribution scientific prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 python3-numpy ca-certificates libgcc-s1 libstdc++6
+          cat /etc/os-release
+          python3 -c 'import numpy; print(numpy.__version__)'
+      - name: Verify published binary archive against pinned reference
+        run: python3 packaging/qa/native-su-qualification.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: seismic-portable-${{ strategy.job-index }}
+          path: qualification/native-su-verification.json
+          if-no-files-found: warn
+          retention-days: 7
