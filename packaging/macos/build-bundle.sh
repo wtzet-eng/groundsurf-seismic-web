@@ -22,7 +22,7 @@ binroot=base/'seismic-unix/bin';binroot.mkdir(parents=True)
 for p in P('qualification/macos-native/bin').iterdir():shutil.copy2(p,binroot/p.name)
 shutil.copy2('packaging/macos/source-manifest.json',base/'notices/macos-source-manifest.json')
 PY
-python -m PyInstaller --noconfirm --clean --onedir --name GroundSurf-Seismic --target-architecture "$arch" --paths qualification/macos-app --collect-all numpy packaging/macos/launcher.py
+python -m PyInstaller --noconfirm --clean --onedir --name GroundSurf-Seismic --target-architecture "$arch" --paths qualification/macos-app --collect-all numpy --add-data 'qualification/macos-app/workspace21/alaska-reels.json:workspace21' --add-data 'qualification/macos-app/workspace210rc2/wheels.json:workspace210rc2' packaging/macos/launcher.py
 bundle="dist/GroundSurf-Seismic"
 cp -R qualification/macos-app "$bundle/app"
 for f in "$bundle/app/seismic-unix/bin/"*; do
