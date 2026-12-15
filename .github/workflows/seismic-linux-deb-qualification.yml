@@ -1,0 +1,66 @@
+name: Seismic Ubuntu and Debian installed package qualification
+on:
+  push:
+    branches: [feat/seismic-linux-deb-qualification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - run: python3 packaging/linux/build.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: seismic-linux-deb
+          path: |
+            dist/*.deb
+            dist/SHA256SUMS.txt
+  qualify:
+    needs: package
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:24.04','debian:13']
+        include:
+          - image: 'ubuntu:24.04'
+            label: ubuntu
+          - image: 'debian:13'
+            label: debian
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: seismic-linux-deb
+          path: dist
+      - name: Install exact package
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates desktop-file-utils util-linux
+          (cd dist; sha256sum -c SHA256SUMS.txt)
+          apt-get install -y --no-install-recommends "$PWD"/dist/*.deb
+          desktop-file-validate /usr/share/applications/groundsurf-seismic.desktop
+          useradd -m qauser
+          mkdir -p qualification
+          chown qauser:qauser qualification
+      - name: Ordinary-user application and numerical regression
+        run: |
+          runuser -u qauser -- /usr/bin/python3 packaging/qa/test-linux-installed.py
+          runuser -u qauser -- /usr/bin/python3 packaging/qa/native-su-qualification.py --bin /usr/lib/groundsurf-seismic/seismic-unix/bin
+          runuser -u qauser -- sh -c 'mkdir -p "$HOME/.local/share/GroundSurf/Seismic/runs"; echo preserve > "$HOME/.local/share/GroundSurf/Seismic/runs/user-project.txt"'
+      - name: Removal preserves user project
+        run: |
+          apt-get purge -y groundsurf-seismic
+          test ! -e /usr/bin/groundsurf-seismic
+          test "$(cat /home/qauser/.local/share/GroundSurf/Seismic/runs/user-project.txt)" = preserve
+          echo 'PASS actual package installation, native service, numerical comparison, removal'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: seismic-${{ matrix.label }}-installed-evidence
+          path: qualification/*.json
+          if-no-files-found: warn
